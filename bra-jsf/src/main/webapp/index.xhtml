@@ -1,0 +1,53 @@
+<ui:composition template="/WEB-INF/template/LayoutPadrao.xhtml"
+	xmlns:h="http://xmlns.jcp.org/jsf/html"
+	xmlns:f="http://xmlns.jcp.org/jsf/core"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+	xmlns:p="http://primefaces.org/ui">
+
+	<ui:define name="corpo">
+
+		<div class="banner-perfil">
+			<small>CAMPEONATO BRASILEIRO SÉRIE A</small>
+			<h2>Bem-vindo ao Brasileirão Analyst</h2>
+			<p>Sistema inteligente de análise de dados, estatísticas de clubes, atletas e preferências de torcedores.</p>
+		</div>
+
+		<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 20px">
+			<div class="bra-card">
+				<h3 style="color: var(--verde); margin-top: 0">
+					<i class="pi pi-user" style="color: var(--ouro); margin-right: 8px"></i>
+					Manter Cadastro (UC 01)
+				</h3>
+				<p>Acesse a interface completa para criação de contas, edição de clube do coração e gerenciamento de torcedores.</p>
+				<p:button outcome="/cadastros/ManterCadastroView.xhtml" value="Acessar Cadastro de Torcedores" styleClass="btn-verde" icon="pi pi-arrow-right" />
+			</div>
+
+			<div class="bra-card">
+				<h3 style="color: var(--verde); margin-top: 0">
+					<i class="pi pi-server" style="color: var(--ouro); margin-right: 8px"></i>
+					Backend REST API (bra-api)
+				</h3>
+				<p>API construída com Spring Boot 4 / Java 25, documentada via OpenAPI / Swagger UI, com Bean Validation e Logs.</p>
+				<a href="http://localhost:8081/swagger-ui.html" target="_blank" class="ui-button ui-widget ui-state-default ui-corner-all btn-ouro" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px;">
+					<i class="pi pi-external-link"></i> Documentação Swagger
+				</a>
+			</div>
+
+			<div class="bra-card">
+				<h3 style="color: var(--verde); margin-top: 0">
+					<i class="pi pi-code" style="color: var(--ouro); margin-right: 8px"></i>
+					Arquitetura &amp; Tecnologias
+				</h3>
+				<ul style="padding-left: 20px; line-height: 1.8; margin-bottom: 0;">
+					<li><strong>Java 25 LTS</strong> com Temurin Adoptium</li>
+					<li><strong>JSF 2.4 &amp; PrimeFaces 14</strong> no Apache Tomcat 9</li>
+					<li><strong>Spring Data JPA &amp; MySQL</strong> na API</li>
+					<li><strong>Arquitetura MVC</strong> conforme aula de LP2 (Murakami)</li>
+				</ul>
+			</div>
+		</div>
+
+	</ui:define>
+
+</ui:composition>
+

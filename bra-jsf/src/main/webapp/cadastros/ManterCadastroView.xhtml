@@ -1,0 +1,181 @@
+<ui:composition template="/WEB-INF/template/LayoutPadrao.xhtml"
+	xmlns:h="http://xmlns.jcp.org/jsf/html"
+	xmlns:f="http://xmlns.jcp.org/jsf/core"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+	xmlns:p="http://primefaces.org/ui">
+
+	<ui:define name="corpo">
+
+		<div class="banner-perfil">
+			<small>Caso de Uso 01</small>
+			<h2>Manter Cadastro de Torcedor</h2>
+			<p>Gerencie sua conta e selecione seu clube do coração do Campeonato Brasileiro Série A.</p>
+		</div>
+
+		<h:form id="frmCadastro">
+			<p:messages id="messages" showDetail="false" closable="true">
+				<p:autoUpdate />
+			</p:messages>
+
+			<p:toolbar style="margin-bottom: 20px">
+				<p:toolbarGroup align="left">
+					<p:commandButton icon="pi pi-user-plus" value="Novo Torcedor" id="botaoNovo"
+						styleClass="btn-verde"
+						actionListener="#{manterCadastroBean.limpar}"
+						oncomplete="PF('dialogTorcedor').show()"
+						update=":frmCadastro:dialogTorcedorWidget" process="@this" />
+				</p:toolbarGroup>
+				<p:toolbarGroup align="right">
+					<p:commandButton icon="pi pi-refresh" value="Atualizar Lista"
+						styleClass="btn-ouro"
+						actionListener="#{manterCadastroBean.carregarTorcedores}"
+						update="tabelaTorcedores" process="@this" />
+				</p:toolbarGroup>
+			</p:toolbar>
+
+			<div class="bra-card">
+				<p:dataTable id="tabelaTorcedores" var="torcedor"
+					value="#{manterCadastroBean.torcedores}" lazy="false"
+					emptyMessage="Nenhum torcedor cadastrado até o momento."
+					rows="10" paginator="true" paginatorPosition="bottom"
+					paginatorAlwaysVisible="false" responsiveLayout="scroll">
+
+					<p:column headerText="ID" style="width: 70px; text-align: center">
+						<strong>#<h:outputText value="#{torcedor.id}" /></strong>
+					</p:column>
+
+					<p:column headerText="Nome" filterBy="#{torcedor.nome}" filterMatchMode="contains">
+						<h:outputText value="#{torcedor.nome}" style="font-weight: 600" />
+					</p:column>
+
+					<p:column headerText="E-mail" filterBy="#{torcedor.email}" filterMatchMode="contains">
+						<h:outputText value="#{torcedor.email}" />
+					</p:column>
+
+					<p:column headerText="Clube do Coração" style="width: 200px; text-align: center">
+						<span class="badge-clube">
+							<i class="pi pi-shield" style="margin-right: 4px"></i>
+							<h:outputText value="#{torcedor.clube}" />
+						</span>
+					</p:column>
+
+					<p:column headerText="Ações" style="width: 140px; text-align: center">
+						<p:commandButton icon="pi pi-pencil" title="Editar Perfil / Clube"
+							styleClass="ui-button-warning ui-button-flat"
+							oncomplete="PF('dialogTorcedor').show()"
+							update=":frmCadastro:dialogTorcedorWidget" process="@this">
+							<f:setPropertyActionListener target="#{manterCadastroBean.torcedor}" value="#{torcedor}" />
+						</p:commandButton>
+
+						<p:commandButton icon="pi pi-trash" title="Excluir Conta"
+							styleClass="ui-button-danger ui-button-flat"
+							actionListener="#{manterCadastroBean.prepararExclusao(torcedor)}"
+							oncomplete="PF('dialogExclusao').show()"
+							update=":frmCadastro:dialogExclusaoWidget" process="@this">
+						</p:commandButton>
+					</p:column>
+				</p:dataTable>
+			</div>
+
+			<!-- Dialog de Cadastro / Edição -->
+			<p:dialog id="dialogTorcedorWidget" header="#{manterCadastroBean.torcedor.id == null ? 'Cadastrar Novo Torcedor' : 'Editar Perfil do Torcedor'}"
+				widgetVar="dialogTorcedor" modal="true" resizable="false"
+				closeOnEscape="true" width="550px" responsive="true">
+
+				<p:panelGrid id="gridTorcedor" columns="2" layout="grid"
+					columnClasses="ui-grid-col-4,ui-grid-col-8" styleClass="ui-panelgrid-blank" style="margin-top: 10px">
+
+					<p:outputLabel for="nome" value="Nome Completo:" style="font-weight: 600" />
+					<h:panelGroup>
+						<p:inputText id="nome" value="#{manterCadastroBean.torcedor.nome}"
+							required="true" requiredMessage="O nome é obrigatório!"
+							placeholder="Ex: João Silva" style="width: 100%" />
+					</h:panelGroup>
+
+					<p:outputLabel for="email" value="E-mail:" style="font-weight: 600" />
+					<h:panelGroup>
+						<p:inputText id="email" value="#{manterCadastroBean.torcedor.email}"
+							required="true" requiredMessage="O e-mail é obrigatório!"
+							placeholder="Ex: joao@email.com" style="width: 100%" />
+					</h:panelGroup>
+
+					<p:outputLabel for="senha" value="Senha de Acesso:" style="font-weight: 600" />
+					<h:panelGroup>
+						<p:password id="senha" value="#{manterCadastroBean.torcedor.senha}"
+							required="#{manterCadastroBean.torcedor.id == null}"
+							requiredMessage="A senha é obrigatória!"
+							placeholder="#{manterCadastroBean.torcedor.id == null ? 'Digite uma senha' : 'Nova senha (ou deixe em branco)'}"
+							style="width: 100%" />
+					</h:panelGroup>
+
+					<p:outputLabel for="clube" value="Clube Série A:" style="font-weight: 600" />
+					<h:panelGroup>
+						<p:selectOneMenu id="clube" value="#{manterCadastroBean.torcedor.clube}"
+							required="true" requiredMessage="Selecione seu clube de preferência!"
+							style="width: 100%">
+							<f:selectItem itemLabel="Selecione um clube..." itemValue="" noSelectionOption="true" />
+							<f:selectItems value="#{manterCadastroBean.clubes}" var="c" itemLabel="#{c}" itemValue="#{c}" />
+						</p:selectOneMenu>
+					</h:panelGroup>
+				</p:panelGrid>
+
+				<f:facet name="footer">
+					<div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 10px">
+						<p:commandButton value="Cancelar" icon="pi pi-times"
+							onclick="PF('dialogTorcedor').hide()" type="button"
+							styleClass="ui-button-secondary ui-button-flat" />
+
+						<p:commandButton value="Salvar Torcedor" icon="pi pi-check"
+							actionListener="#{manterCadastroBean.salvar}"
+							styleClass="btn-verde"
+							update=":frmCadastro:tabelaTorcedores :frmCadastro:messages"
+							oncomplete="if (!args.validationFailed) PF('dialogTorcedor').hide()"
+							process="@this gridTorcedor" />
+					</div>
+				</f:facet>
+			</p:dialog>
+
+			<!-- Dialog de Confirmação de Exclusão -->
+			<p:dialog id="dialogExclusaoWidget" header="Confirmar Exclusão de Conta"
+				widgetVar="dialogExclusao" modal="true" resizable="false"
+				width="480px" responsive="true">
+
+				<div style="padding: 10px 0">
+					<p style="margin-top: 0">
+						Tem certeza de que deseja excluir a conta de
+						<strong><h:outputText value="#{manterCadastroBean.torcedor.nome}" /></strong>
+						(<h:outputText value="#{manterCadastroBean.torcedor.email}" />)?
+					</p>
+					<p style="color: #666; font-size: 0.9rem">
+						Por segurança, informe sua senha atual para confirmar a exclusão permanente:
+					</p>
+
+					<div style="margin: 15px 0">
+						<p:outputLabel for="senhaConf" value="Senha Atual:" style="font-weight: 600; display: block; margin-bottom: 5px" />
+						<p:password id="senhaConf" value="#{manterCadastroBean.senhaConfirmacao}"
+							placeholder="Digite sua senha" style="width: 100%" />
+					</div>
+				</div>
+
+				<f:facet name="footer">
+					<div style="display: flex; justify-content: flex-end; gap: 10px">
+						<p:commandButton value="Cancelar" icon="pi pi-times"
+							onclick="PF('dialogExclusao').hide()" type="button"
+							styleClass="ui-button-secondary ui-button-flat" />
+
+						<p:commandButton value="Excluir Definitivamente" icon="pi pi-trash"
+							actionListener="#{manterCadastroBean.excluir}"
+							styleClass="btn-danger"
+							update=":frmCadastro:tabelaTorcedores :frmCadastro:messages"
+							oncomplete="if (!args.validationFailed) PF('dialogExclusao').hide()"
+							process="@this senhaConf" />
+					</div>
+				</f:facet>
+			</p:dialog>
+
+		</h:form>
+
+	</ui:define>
+
+</ui:composition>
+
