@@ -1,0 +1,83 @@
+package bra_api.config;
+
+import java.net.URI;
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import jakarta.validation.ConstraintViolationException;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final String BASE_PROBLEM_URL =
+        "https://brasileriao-analyst.local/problems/";
+
+    /**
+     * Trata falhas de validacao de argumentos no corpo da requisicao,
+     * detalhando cada campo rejeitado.
+     *
+     * @param ex excecao de validacao Bean Validation
+     * @return ProblemDetail com status 400 e lista de erros por campo
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.BAD_REQUEST,
+            "Um ou mais campos do payload sao invalidos."
+        );
+        problem.setTitle("Bad Request");
+        problem.setType(URI.create(BASE_PROBLEM_URL + "validacao"));
+
+        List<String> erros = ex.getBindingResult()
+            .getFieldErrors()
+            .stream()
+            .map(erro -> erro.getField() + ": " + erro.getDefaultMessage()
+                + " (valor rejeitado: " + erro.getRejectedValue() + ")")
+            .toList();
+
+        problem.setProperty("erros", erros);
+        return problem;
+    }
+
+    /**
+     * Trata violacoes de restricoes e inconsistencias de dados de entrada.
+     *
+     * @param ex excecao de argumento invalido ou violacao de constraint
+     * @return ProblemDetail com status 422
+     */
+    @ExceptionHandler({
+        IllegalArgumentException.class,
+        ConstraintViolationException.class
+    })
+    public ProblemDetail handleSemanticError(RuntimeException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.UNPROCESSABLE_CONTENT,
+            ex.getMessage()
+        );
+        problem.setTitle("Unprocessable Content");
+        problem.setType(URI.create(BASE_PROBLEM_URL + "regra-ingestao"));
+        return problem;
+    }
+
+    /**
+     * Trata falhas inesperadas no servidor.
+     *
+     * @param ex excecao generica nao tratada
+     * @return ProblemDetail com status 500
+     */
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleGeneric(Exception ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            "Erro interno ao processar a ingestao dos dados."
+        );
+        problem.setTitle("Internal Server Error");
+        problem.setType(URI.create(BASE_PROBLEM_URL + "erro-interno"));
+        return problem;
+    }
+}
