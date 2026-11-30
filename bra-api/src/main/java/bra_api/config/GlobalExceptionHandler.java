@@ -9,6 +9,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import bra_api.exception.ConflitoDadosException;
+import bra_api.exception.CredenciaisInvalidasException;
+import bra_api.exception.RecursoNaoEncontradoException;
 import jakarta.validation.ConstraintViolationException;
 
 @RestControllerAdvice
@@ -18,8 +21,7 @@ public class GlobalExceptionHandler {
         "https://brasileriao-analyst.local/problems/";
 
     /**
-     * Trata falhas de validacao de argumentos no corpo da requisicao,
-     * detalhando cada campo rejeitado.
+     * Trata falhas de validacao de argumentos no corpo da requisicao.
      *
      * @param ex excecao de validacao Bean Validation
      * @return ProblemDetail com status 400 e lista de erros por campo
@@ -45,7 +47,58 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Trata violacoes de restricoes e inconsistencias de dados de entrada.
+     * Trata falhas de autenticacao no login (UC 02).
+     *
+     * @param ex excecao de credenciais invalidas
+     * @return ProblemDetail com status 401
+     */
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    public ProblemDetail handleUnauthorized(CredenciaisInvalidasException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.UNAUTHORIZED,
+            ex.getMessage()
+        );
+        problem.setTitle("Unauthorized");
+        problem.setType(URI.create(BASE_PROBLEM_URL + "autenticacao"));
+        return problem;
+    }
+
+    /**
+     * Trata recursos nao encontrados no banco de dados.
+     *
+     * @param ex excecao de recurso nao encontrado
+     * @return ProblemDetail com status 404
+     */
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    public ProblemDetail handleNotFound(RecursoNaoEncontradoException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.NOT_FOUND,
+            ex.getMessage()
+        );
+        problem.setTitle("Not Found");
+        problem.setType(URI.create(BASE_PROBLEM_URL + "recurso-nao-encontrado"));
+        return problem;
+    }
+
+    /**
+     * Trata conflitos de dados unicos (como e-mail duplicado no UC 01).
+     *
+     * @param ex excecao de conflito
+     * @return ProblemDetail com status 409
+     */
+    @ExceptionHandler(ConflitoDadosException.class)
+    public ProblemDetail handleConflict(ConflitoDadosException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.CONFLICT,
+            ex.getMessage()
+        );
+        problem.setTitle("Conflict");
+        problem.setType(URI.create(BASE_PROBLEM_URL + "conflito-dados"));
+        return problem;
+    }
+
+    /**
+     * Trata violacoes de regras de negocio e inconsistencias semanticas.
      *
      * @param ex excecao de argumento invalido ou violacao de constraint
      * @return ProblemDetail com status 422
@@ -60,7 +113,7 @@ public class GlobalExceptionHandler {
             ex.getMessage()
         );
         problem.setTitle("Unprocessable Content");
-        problem.setType(URI.create(BASE_PROBLEM_URL + "regra-ingestao"));
+        problem.setType(URI.create(BASE_PROBLEM_URL + "regra-negocio"));
         return problem;
     }
 
@@ -74,7 +127,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleGeneric(Exception ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
             HttpStatus.INTERNAL_SERVER_ERROR,
-            "Erro interno ao processar a ingestao dos dados."
+            "Erro interno ao processar a requisicao."
         );
         problem.setTitle("Internal Server Error");
         problem.setType(URI.create(BASE_PROBLEM_URL + "erro-interno"));

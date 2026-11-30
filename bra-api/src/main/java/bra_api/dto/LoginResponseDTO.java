@@ -1,0 +1,10 @@
+package bra_api.dto;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record LoginResponseDTO(
+    TorcedorResponseDTO torcedor,
+    String mensagem
+) {
+}
