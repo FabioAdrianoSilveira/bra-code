@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title><ui:insert name="titulo">BRA – Brasileirão Analyst</ui:insert></title>
+    <h:outputStylesheet library="css" name="bra-primefaces-theme.css"/>
+</h:head>
+
+<h:body>
+    <ui:include src="/WEB-INF/template/Header.xhtml"/>
+
+    <main class="bra-container">
+        <p:growl id="globalGrowl" showDetail="true" life="4500"/>
+        <ui:insert name="conteudo"/>
+    </main>
+</h:body>
+</html>

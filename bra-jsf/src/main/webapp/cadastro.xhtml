@@ -1,0 +1,97 @@
+<ui:composition template="/WEB-INF/template/LayoutPadrao.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <ui:define name="titulo">#{cadastroBean.modoEdicao ? 'Meu Cadastro' : 'Criar Conta'} – BRA</ui:define>
+
+    <ui:define name="conteudo">
+        <div class="ui-g">
+            <div class="ui-g-12 ui-md-8 ui-md-offset-2">
+                <p:card styleClass="bra-card">
+                    <h2 style="margin-top:0; color:#01371A;">
+                        #{cadastroBean.modoEdicao ? 'Manter Cadastro do Torcedor' : 'Criar Conta de Torcedor'}
+                    </h2>
+                    <p style="color:#6B7280; margin-bottom:1.5rem;">
+                        #{cadastroBean.modoEdicao
+                            ? 'Atualize seus dados cadastrais, altere seu clube do coração ou exclua sua conta.'
+                            : 'Preencha os campos abaixo para acompanhar os atletas e clubes do Brasileirão Série A.'}
+                    </p>
+
+                    <h:form id="cadastroForm">
+                        <p:messages id="cadastroMsgs" showDetail="true" closable="true"/>
+
+                        <div class="ui-fluid">
+                            <div class="ui-field" style="margin-bottom:1rem;">
+                                <p:outputLabel for="nome" value="Nome Completo"/>
+                                <p:inputText id="nome" value="#{cadastroBean.torcedorForm.nome}"
+                                             required="true" requiredMessage="Informe seu nome."/>
+                            </div>
+
+                            <div class="ui-field" style="margin-bottom:1rem;">
+                                <p:outputLabel for="email" value="E-mail"/>
+                                <p:inputText id="email" value="#{cadastroBean.torcedorForm.email}"
+                                             required="true" requiredMessage="Informe seu e-mail."/>
+                            </div>
+
+                            <div class="ui-field" style="margin-bottom:1rem;">
+                                <p:outputLabel for="clube" value="Clube do Coração"/>
+                                <p:selectOneMenu id="clube" value="#{cadastroBean.torcedorForm.clubeCoracaoId}"
+                                                 filter="true" filterMatchMode="contains"
+                                                 required="true" requiredMessage="Selecione seu clube do coração.">
+                                    <f:selectItem itemLabel="Selecione um clube da Série A..." itemValue="#{null}"/>
+                                    <f:selectItems value="#{cadastroBean.clubesDisponiveis}" var="c"
+                                                   itemLabel="#{c.nome}" itemValue="#{c.id}"/>
+                                </p:selectOneMenu>
+                            </div>
+
+                            <div class="ui-g">
+                                <div class="ui-g-12 ui-md-6">
+                                    <p:outputLabel for="senha"
+                                                   value="#{cadastroBean.modoEdicao ? 'Nova Senha (opcional)' : 'Senha'}"/>
+                                    <p:password id="senha" value="#{cadastroBean.torcedorForm.senha}"
+                                                feedback="true" toggleMask="true"/>
+                                </div>
+                                <div class="ui-g-12 ui-md-6">
+                                    <p:outputLabel for="confirmaSenha" value="Confirmar Senha"/>
+                                    <p:password id="confirmaSenha" value="#{cadastroBean.confirmarSenha}"
+                                                feedback="false" toggleMask="true"/>
+                                </div>
+                            </div>
+
+                            <div class="ui-g" style="margin-top:1.25rem;">
+                                <div class="ui-g-12 ui-md-6">
+                                    <p:commandButton value="#{cadastroBean.modoEdicao ? 'Salvar Alterações' : 'Cadastrar'}"
+                                                     action="#{cadastroBean.salvar}"
+                                                     update="@form :globalGrowl :headerNavForm"
+                                                     icon="pi pi-check"
+                                                     styleClass="bra-btn-primary"/>
+                                </div>
+
+                                <div class="ui-g-12 ui-md-6" jsf:rendered="#{cadastroBean.modoEdicao}"
+                                     xmlns:jsf="http://xmlns.jcp.org/jsf">
+                                    <p:commandButton value="Excluir Minha Conta"
+                                                     action="#{cadastroBean.excluirConta}"
+                                                     immediate="true"
+                                                     icon="pi pi-trash"
+                                                     styleClass="ui-button-danger ui-button-outlined">
+                                        <p:confirm header="Confirmar Exclusão"
+                                                   message="Deseja realmente excluir sua conta e seus favoritos? Esta ação não poderá ser desfeita."
+                                                   icon="pi pi-exclamation-triangle"/>
+                                    </p:commandButton>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="380">
+                            <p:commandButton value="Cancelar" type="button" styleClass="ui-confirmdialog-no ui-button-flat"/>
+                            <p:commandButton value="Excluir" type="button" styleClass="ui-confirmdialog-yes ui-button-danger"/>
+                        </p:confirmDialog>
+                    </h:form>
+                </p:card>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
