@@ -1,0 +1,202 @@
+:root {
+    --bra-green: #01371A;
+    --bra-green-light: #025227;
+    --bra-gold: #D4AF37;
+    --bra-bg: #F9FAFB;
+    --bra-border: #E5E7EB;
+}
+
+body {
+    margin: 0;
+    background-color: var(--bra-bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1F2937;
+}
+
+/* Barra superior fixa verde-escuro (#01371A) */
+.bra-topbar {
+    background-color: var(--bra-green);
+    color: #FFFFFF;
+    padding: 0.75rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.bra-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+
+.bra-brand-badge {
+    background-color: var(--bra-gold);
+    color: var(--bra-green);
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.85rem;
+}
+
+.bra-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.bra-nav-link {
+    color: #E5E7EB;
+    text-decoration: none;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.bra-nav-link:hover {
+    background-color: var(--bra-green-light);
+    color: #FFFFFF;
+}
+
+.bra-nav-link.active {
+    background-color: var(--bra-gold);
+    color: var(--bra-green);
+    font-weight: 700;
+}
+
+/* Container central */
+.bra-container {
+    max-width: 1140px;
+    margin: 1.75rem auto;
+    padding: 0 1rem;
+}
+
+/* Refinamento sobre p:card padrão do PrimeFaces */
+.ui-card.bra-card {
+    border-radius: 12px;
+    border: 1px solid var(--bra-border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    background: #FFFFFF;
+}
+
+/* Botão primário institucional */
+body .ui-button.bra-btn-primary {
+    background-color: var(--bra-green);
+    border-color: var(--bra-green);
+    color: #FFFFFF;
+    border-radius: 8px;
+}
+
+body .ui-button.bra-btn-primary:hover {
+    background-color: var(--bra-green-light);
+    border-color: var(--bra-green-light);
+}
+
+/* Box tracejado quando não há atleta selecionado */
+.bra-empty-box {
+    border: 2px dashed #CBD5E1;
+    border-radius: 12px;
+    background-color: #FFFFFF;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: #64748B;
+    font-size: 1rem;
+}
+
+/* Banner verde-escuro do atleta selecionado */
+.bra-athlete-banner {
+    background-color: var(--bra-green);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+}
+
+.bra-athlete-pos {
+    color: var(--bra-gold);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.85rem;
+}
+
+.bra-athlete-name {
+    margin: 0.25rem 0;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.bra-athlete-meta {
+    color: #D1FAE5;
+    font-size: 0.9rem;
+}
+
+/* Painel escuro CHANCES DA PARTIDA */
+.bra-chances-panel {
+    background-color: var(--bra-green);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 1.75rem 2rem;
+    margin-top: 1.25rem;
+}
+
+.bra-chances-title {
+    text-align: center;
+    color: var(--bra-gold);
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 1.25rem;
+}
+
+.bra-chances-values {
+    display: flex;
+    justify-content: space-between;
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.bra-chance-number {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #FFFFFF;
+}
+
+.bra-chance-label {
+    font-size: 0.8rem;
+    color: #D1FAE5;
+    margin-top: 0.2rem;
+}
+
+.bra-tri-bar {
+    display: flex;
+    height: 14px;
+    border-radius: 999px;
+    overflow: hidden;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.bra-bar-a {
+    background-color: #22C55E;
+}
+
+.bra-bar-draw {
+    background-color: var(--bra-gold);
+}
+
+.bra-bar-b {
+    background-color: #38BDF8;
+}

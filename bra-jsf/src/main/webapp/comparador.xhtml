@@ -1,0 +1,144 @@
+<ui:composition template="/WEB-INF/template/LayoutPadrao.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <ui:define name="titulo">Comparador de Times – BRA</ui:define>
+
+    <ui:define name="conteudo">
+        <h:form id="comparadorForm">
+            <!-- Seletores TIME A e TIME B -->
+            <p:card styleClass="bra-card" style="margin-bottom:1.25rem;">
+                <div class="ui-g ui-fluid">
+                    <div class="ui-g-12 ui-md-5">
+                        <p:outputLabel for="selTimeA" value="TIME A" style="font-weight:700; font-size:0.8rem; color:#01371A;"/>
+                        <p:selectOneMenu id="selTimeA" value="#{comparacaoBean.clubeAId}"
+                                         filter="true" filterMatchMode="contains">
+                            <f:selectItem itemLabel="Selecione o Time A..." itemValue="#{null}"/>
+                            <f:selectItems value="#{comparacaoBean.clubes}" var="c"
+                                           itemLabel="#{c.nome}" itemValue="#{c.id}"/>
+                            <p:ajax listener="#{comparacaoBean.comparar}" update="painelComparacao :globalGrowl"/>
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="ui-g-12 ui-md-2" style="display:flex; align-items:flex-end; justify-content:center; padding-bottom:0.5rem;">
+                        <strong style="color:#01371A; font-size:1.1rem;">VS</strong>
+                    </div>
+
+                    <div class="ui-g-12 ui-md-5">
+                        <p:outputLabel for="selTimeB" value="TIME B" style="font-weight:700; font-size:0.8rem; color:#01371A;"/>
+                        <p:selectOneMenu id="selTimeB" value="#{comparacaoBean.clubeBId}"
+                                         filter="true" filterMatchMode="contains">
+                            <f:selectItem itemLabel="Selecione o Time B..." itemValue="#{null}"/>
+                            <f:selectItems value="#{comparacaoBean.clubes}" var="c"
+                                           itemLabel="#{c.nome}" itemValue="#{c.id}"/>
+                            <p:ajax listener="#{comparacaoBean.comparar}" update="painelComparacao :globalGrowl"/>
+                        </p:selectOneMenu>
+                    </div>
+                </div>
+            </p:card>
+
+            <h:panelGroup id="painelComparacao" layout="block">
+                <h:panelGroup rendered="#{comparacaoBean.resultado == null}" layout="block" styleClass="bra-empty-box">
+                    <i class="pi pi-chart-bar" style="font-size:2rem; color:#94A3B8; display:block; margin-bottom:0.75rem;"/>
+                    <span>Selecione dois clubes da Série A para comparar os números gerais e calcular as chances da partida.</span>
+                </h:panelGroup>
+
+                <h:panelGroup rendered="#{comparacaoBean.resultado != null}" layout="block">
+                    <!-- Cards Lado a Lado (apenas métricas gerais do Clube) -->
+                    <div class="ui-g">
+                        <div class="ui-g-12 ui-md-6">
+                            <p:card styleClass="bra-card">
+                                <f:facet name="title">
+                                    <span style="color:#01371A;">#{comparacaoBean.resultado.clubeA.nome}</span>
+                                </f:facet>
+                                <p:panelGrid columns="2" layout="flex" styleClass="ui-noborder">
+                                    <h:outputText value="Total de Partidas:"/>
+                                    <strong>#{comparacaoBean.resultado.clubeA.totalPartidas}</strong>
+
+                                    <h:outputText value="Vitórias:"/>
+                                    <strong>#{comparacaoBean.resultado.clubeA.vitorias}</strong>
+
+                                    <h:outputText value="Empates:"/>
+                                    <strong>#{comparacaoBean.resultado.clubeA.empates}</strong>
+
+                                    <h:outputText value="Derrotas:"/>
+                                    <strong>#{comparacaoBean.resultado.clubeA.derrotas}</strong>
+
+                                    <h:outputText value="Gols Marcados:"/>
+                                    <strong>#{comparacaoBean.resultado.clubeA.golsMarcados}</strong>
+
+                                    <h:outputText value="Gols Sofridos:"/>
+                                    <strong>#{comparacaoBean.resultado.clubeA.golsSofridos}</strong>
+                                </p:panelGrid>
+                            </p:card>
+                        </div>
+
+                        <div class="ui-g-12 ui-md-6">
+                            <p:card styleClass="bra-card">
+                                <f:facet name="title">
+                                    <span style="color:#01371A;">#{comparacaoBean.resultado.clubeB.nome}</span>
+                                </f:facet>
+                                <p:panelGrid columns="2" layout="flex" styleClass="ui-noborder">
+                                    <h:outputText value="Total de Partidas:"/>
+                                    <strong>#{comparacaoBean.resultado.clubeB.totalPartidas}</strong>
+
+                                    <h:outputText value="Vitórias:"/>
+                                    <strong>#{comparacaoBean.resultado.clubeB.vitorias}</strong>
+
+                                    <h:outputText value="Empates:"/>
+                                    <strong>#{comparacaoBean.resultado.clubeB.empates}</strong>
+
+                                    <h:outputText value="Derrotas:"/>
+                                    <strong>#{comparacaoBean.resultado.clubeB.derrotas}</strong>
+
+                                    <h:outputText value="Gols Marcados:"/>
+                                    <strong>#{comparacaoBean.resultado.clubeB.golsMarcados}</strong>
+
+                                    <h:outputText value="Gols Sofridos:"/>
+                                    <strong>#{comparacaoBean.resultado.clubeB.golsSofridos}</strong>
+                                </p:panelGrid>
+                            </p:card>
+                        </div>
+                    </div>
+
+                    <!-- Painel Escuro CHANCES DA PARTIDA -->
+                    <div class="bra-chances-panel">
+                        <div class="bra-chances-title">CHANCES DA PARTIDA</div>
+
+                        <div class="bra-chances-values">
+                            <div>
+                                <div class="bra-chance-number">
+                                    #{comparacaoBean.formatarPercentual(comparacaoBean.resultado.chanceVitoriaA)}
+                                </div>
+                                <div class="bra-chance-label">Vitória #{comparacaoBean.resultado.clubeA.nome}</div>
+                            </div>
+
+                            <div>
+                                <div class="bra-chance-number">
+                                    #{comparacaoBean.formatarPercentual(comparacaoBean.resultado.chanceEmpate)}
+                                </div>
+                                <div class="bra-chance-label">Empate</div>
+                            </div>
+
+                            <div>
+                                <div class="bra-chance-number">
+                                    #{comparacaoBean.formatarPercentual(comparacaoBean.resultado.chanceVitoriaB)}
+                                </div>
+                                <div class="bra-chance-label">Vitória #{comparacaoBean.resultado.clubeB.nome}</div>
+                            </div>
+                        </div>
+
+                        <div class="bra-tri-bar">
+                            <div class="bra-bar-a" style="width: #{comparacaoBean.resultado.chanceVitoriaA}%;"/>
+                            <div class="bra-bar-draw" style="width: #{comparacaoBean.resultado.chanceEmpate}%;"/>
+                            <div class="bra-bar-b" style="width: #{comparacaoBean.resultado.chanceVitoriaB}%;"/>
+                        </div>
+                    </div>
+                </h:panelGroup>
+            </h:panelGroup>
+        </h:form>
+    </ui:define>
+</ui:composition>

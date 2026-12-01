@@ -1,0 +1,158 @@
+<ui:composition template="/WEB-INF/template/LayoutPadrao.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <ui:define name="titulo">Estatísticas Individuais – BRA</ui:define>
+
+    <ui:define name="conteudo">
+        <h:form id="atletasForm">
+            <!-- Filtros superiores -->
+            <p:card styleClass="bra-card" style="margin-bottom:1.25rem;">
+                <div class="ui-g ui-fluid">
+                    <div class="ui-g-12 ui-md-4">
+                        <p:outputLabel for="selTime" value="TIME" style="font-weight:700; font-size:0.8rem; color:#01371A;"/>
+                        <p:selectOneMenu id="selTime" value="#{atletaBean.clubeSelecionadoId}"
+                                         filter="true" filterMatchMode="contains">
+                            <f:selectItem itemLabel="Selecione o clube..." itemValue="#{null}"/>
+                            <f:selectItems value="#{atletaBean.clubes}" var="clube"
+                                           itemLabel="#{clube.nome}" itemValue="#{clube.id}"/>
+                            <p:ajax listener="#{atletaBean.onFiltroChange}" update="selJogador painelResultado"/>
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="ui-g-12 ui-md-4">
+                        <p:outputLabel for="selPosicao" value="POSIÇÃO" style="font-weight:700; font-size:0.8rem; color:#01371A;"/>
+                        <p:selectOneMenu id="selPosicao" value="#{atletaBean.posicaoSelecionada}">
+                            <f:selectItem itemLabel="Selecione a posição..." itemValue="#{null}"/>
+                            <f:selectItem itemLabel="Goleiro" itemValue="Goleiro"/>
+                            <f:selectItem itemLabel="Linha" itemValue="Linha"/>
+                            <p:ajax listener="#{atletaBean.onFiltroChange}" update="selJogador painelResultado"/>
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="ui-g-12 ui-md-4">
+                        <p:outputLabel for="selJogador" value="JOGADOR (FAVORITOS NO TOPO)" style="font-weight:700; font-size:0.8rem; color:#01371A;"/>
+                        <p:selectOneMenu id="selJogador" value="#{atletaBean.atletaSelecionadoId}"
+                                         disabled="#{empty atletaBean.atletasFiltrados}"
+                                         filter="true" filterMatchMode="contains">
+                            <f:selectItem itemLabel="Selecione o jogador..." itemValue="#{null}"/>
+                            <f:selectItems value="#{atletaBean.atletasFiltrados}" var="atl"
+                                           itemLabel="#{atl.nomeExibicaoSelect}" itemValue="#{atl.id}"/>
+                            <p:ajax listener="#{atletaBean.onAtletaChange}" update="painelResultado"/>
+                        </p:selectOneMenu>
+                    </div>
+                </div>
+            </p:card>
+
+            <!-- Área de exibição condicional -->
+            <h:panelGroup id="painelResultado" layout="block">
+                <!-- Estado vazio -->
+                <h:panelGroup rendered="#{!atletaBean.exibirEstatistica}" layout="block" styleClass="bra-empty-box">
+                    <i class="pi pi-users" style="font-size:2rem; color:#94A3B8; display:block; margin-bottom:0.75rem;"/>
+                    <span>Selecione um time, uma posição e um jogador para exibir as estatísticas.</span>
+                </h:panelGroup>
+
+                <!-- Estatísticas do Atleta Selecionado -->
+                <h:panelGroup rendered="#{atletaBean.exibirEstatistica}" layout="block">
+                    <!-- Banner Verde-Escuro -->
+                    <div class="bra-athlete-banner">
+                        <div>
+                            <div class="bra-athlete-pos">
+                                #{atletaBean.atletaAtual.goleiro ? 'GOLEIRO' : 'LINHA'} • SETOR: #{atletaBean.atletaAtual.setorFormatado}
+                            </div>
+                            <h2 class="bra-athlete-name">#{atletaBean.atletaAtual.nome}</h2>
+                            <div class="bra-athlete-meta">
+                                Nacionalidade: <strong>#{atletaBean.atletaAtual.nacionalidade}</strong>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p:commandButton value="#{atletaBean.atletaAtual.favoritado ? 'Favoritado' : 'Favoritar'}"
+                                             icon="#{atletaBean.atletaAtual.favoritado ? 'pi pi-star-fill' : 'pi pi-star'}"
+                                             action="#{atletaBean.alternarFavorito}"
+                                             update="selJogador painelResultado :globalGrowl"
+                                             styleClass="#{atletaBean.atletaAtual.favoritado ? 'ui-button-warning' : 'ui-button-outlined ui-button-secondary'}"/>
+                        </div>
+                    </div>
+
+                    <!-- Cards de Estatísticas de Jogo -->
+                    <div class="ui-g">
+                        <!-- Disciplina e Participação (Comum a Goleiro e Linha) -->
+                        <div class="ui-g-12 ui-md-5">
+                            <p:card styleClass="bra-card">
+                                <f:facet name="title">Participação e Disciplina</f:facet>
+                                <p:panelGrid columns="2" layout="flex" styleClass="ui-noborder">
+                                    <h:outputText value="Partidas Jogadas:"/>
+                                    <strong>#{atletaBean.atletaAtual.partidasJogadas}</strong>
+
+                                    <h:outputText value="Cartões Amarelos:"/>
+                                    <strong>#{atletaBean.atletaAtual.cartaoAmarelo}</strong>
+
+                                    <h:outputText value="Segundo Cartão Amarelo:"/>
+                                    <strong>#{atletaBean.atletaAtual.segundoCartaoAmarelo}</strong>
+
+                                    <h:outputText value="Cartões Vermelhos:"/>
+                                    <strong>#{atletaBean.atletaAtual.cartaoVermelho}</strong>
+                                </p:panelGrid>
+                            </p:card>
+                        </div>
+
+                        <!-- Estatísticas específicas de Goleiro -->
+                        <div class="ui-g-12 ui-md-7" jsf:rendered="#{atletaBean.atletaAtual.goleiro}"
+                             xmlns:jsf="http://xmlns.jcp.org/jsf">
+                            <p:card styleClass="bra-card">
+                                <f:facet name="title">Estatísticas de Jogo – Goleiro</f:facet>
+                                <p:panelGrid columns="2" layout="flex" styleClass="ui-noborder">
+                                    <h:outputText value="Defesas:"/>
+                                    <strong>#{atletaBean.atletaAtual.defesas}</strong>
+
+                                    <h:outputText value="Gols Sofridos:"/>
+                                    <strong>#{atletaBean.atletaAtual.golsSofridos}</strong>
+
+                                    <h:outputText value="Porcentagem de Defesa:"/>
+                                    <strong>#{atletaBean.atletaAtual.porcentagemDefesa}%</strong>
+
+                                    <h:outputText value="Jogos Sem Sofrer Gols (Clean Sheets):"/>
+                                    <strong>#{atletaBean.atletaAtual.jogosSemSofrerGols}</strong>
+
+                                    <h:outputText value="Chutes Sofridos:"/>
+                                    <strong>#{atletaBean.atletaAtual.chutesSofridos}</strong>
+                                </p:panelGrid>
+                            </p:card>
+                        </div>
+
+                        <!-- Estatísticas específicas de Linha -->
+                        <div class="ui-g-12 ui-md-7" jsf:rendered="#{!atletaBean.atletaAtual.goleiro}"
+                             xmlns:jsf="http://xmlns.jcp.org/jsf">
+                            <p:card styleClass="bra-card">
+                                <f:facet name="title">Estatísticas de Jogo – Linha</f:facet>
+                                <p:panelGrid columns="2" layout="flex" styleClass="ui-noborder">
+                                    <h:outputText value="Gols:"/>
+                                    <strong>#{atletaBean.atletaAtual.gols}</strong>
+
+                                    <h:outputText value="Assistências:"/>
+                                    <strong>#{atletaBean.atletaAtual.assistencias}</strong>
+
+                                    <h:outputText value="Chutes Totais:"/>
+                                    <strong>#{atletaBean.atletaAtual.chutes}</strong>
+
+                                    <h:outputText value="Chutes no Gol:"/>
+                                    <strong>#{atletaBean.atletaAtual.chutesNoGol}</strong>
+
+                                    <h:outputText value="Desarmes:"/>
+                                    <strong>#{atletaBean.atletaAtual.desarmes}</strong>
+
+                                    <h:outputText value="Cruzamentos:"/>
+                                    <strong>#{atletaBean.atletaAtual.cruzamentos}</strong>
+                                </p:panelGrid>
+                            </p:card>
+                        </div>
+                    </div>
+                </h:panelGroup>
+            </h:panelGroup>
+        </h:form>
+    </ui:define>
+</ui:composition>

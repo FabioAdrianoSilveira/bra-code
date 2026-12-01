@@ -1,0 +1,55 @@
+<ui:composition template="/WEB-INF/template/LayoutPadrao.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <ui:define name="titulo">Login – BRA Brasileirão Analyst</ui:define>
+
+    <ui:define name="conteudo">
+        <div class="ui-g">
+            <div class="ui-g-12 ui-md-6 ui-md-offset-3">
+                <p:card styleClass="bra-card">
+                    <h2 style="margin-top:0; color:#01371A;">Acesso do Torcedor</h2>
+                    <p style="color:#6B7280; margin-bottom:1.5rem;">
+                        Entre com seu e-mail e senha para consultar estatísticas e comparar clubes da Série A.
+                    </p>
+
+                    <h:form id="loginForm">
+                        <p:messages id="loginMsgs" showDetail="true" closable="true"/>
+
+                        <div class="ui-fluid">
+                            <div class="ui-field" style="margin-bottom:1rem;">
+                                <p:outputLabel for="email" value="E-mail"/>
+                                <p:inputText id="email" value="#{loginBean.email}" required="true"
+                                             requiredMessage="Informe seu e-mail."
+                                             placeholder="torcedor@exemplo.com"/>
+                            </div>
+
+                            <div class="ui-field" style="margin-bottom:1.5rem;">
+                                <p:outputLabel for="senha" value="Senha"/>
+                                <p:password id="senha" value="#{loginBean.senha}" required="true"
+                                            requiredMessage="Informe sua senha."
+                                            feedback="false" toggleMask="true"/>
+                            </div>
+
+                            <p:commandButton value="Entrar"
+                                             action="#{loginBean.autenticar}"
+                                             update="@form :globalGrowl"
+                                             icon="pi pi-sign-in"
+                                             styleClass="bra-btn-primary"/>
+                        </div>
+
+                        <p:divider/>
+
+                        <div style="text-align:center;">
+                            <span>Ainda não possui conta? </span>
+                            <h:link outcome="/cadastro.xhtml" value="Cadastre-se gratuitamente"
+                                    style="color:#01371A; font-weight:700;"/>
+                        </div>
+                    </h:form>
+                </p:card>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
